@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: legacylift-worker
+spec:
+  selector:
+    matchLabels:
+      app: legacylift-worker
+  template:
+    metadata:
+      labels:
+        app: legacylift-worker
+    spec:
+      containers:
+      - name: legacylift-worker
+        image: "legacylift-worker:1.0"
+        env:
+        - name: ConnectionStrings__RabbitMq
+          valueFrom:
+            secretKeyRef:
+              name: rabbitmq-secret
+              key: ConnectionStrings__RabbitMq

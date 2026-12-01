@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: legacylift-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: 
+      app: legacylift-api
+  template:
+    metadata:
+      labels:
+        app: legacylift-api
+    spec:
+      containers:
+      - name: legacylift-api
+        image: legacylift-api:1.0
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ConnectionStrings__Default
+          valueFrom:
+            secretKeyRef:
+              name: sqlserver-secret
+              key: ConnectionStrings__Default
+        - name: ConnectionStrings__RabbitMq
+          valueFrom:
+            secretKeyRef:
+              name: rabbitmq-secret
+              key: ConnectionStrings__RabbitMq
+        envFrom:
+        - configMapRef:
+            name: legacylift-config
