@@ -102,7 +102,7 @@ public static class Extensions
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
         // Solo en Development: exponer health checks en produccion tiene implicaciones de seguridad.
-        if (app.Environment.IsDevelopment())
+        if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("HealthChecks:Expose"))
         {
             app.MapHealthChecks(HealthEndpointPath, new HealthCheckOptions
             {

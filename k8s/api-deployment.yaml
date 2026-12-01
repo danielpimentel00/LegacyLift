@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: legacylift-api
-        image: legacylift-api:1.0
+        image: legacylift-api:1.2
         ports:
         - containerPort: 8080
         env:
@@ -31,3 +31,23 @@ spec:
         envFrom:
         - configMapRef:
             name: legacylift-config
+        startupProbe:
+          httpGet:
+            path: /alive
+            port: 8080
+          periodSeconds: 2
+          failureThreshold: 30
+        livenessProbe:
+          httpGet:
+            path: /alive
+            port: 8080
+          periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
