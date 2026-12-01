@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: legacylift-config
+data:
+  ConnectionStrings__Redis: redis:6379
+  Products__Cache__TtlSeconds: "30"
+  FeatureManagement__ProductQuote: "false"
+  HealthChecks__Expose: "true"
