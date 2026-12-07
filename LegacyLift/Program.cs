@@ -2,6 +2,7 @@
 using LegacyLift.Application;
 using LegacyLift.Infrastructure;
 using Microsoft.FeatureManagement;
+using System.Runtime;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +37,18 @@ if (useAppConfig)
 {
     app.UseAzureAppConfiguration();
 }
+
+app.MapGet("/diag/runtime", () =>
+{
+    var gc = GC.GetGCMemoryInfo();
+    return new
+    {
+        Environment.ProcessorCount,
+        GCSettings.IsServerGC,
+        HeapLimitMB = gc.TotalAvailableMemoryBytes / 1024 / 1024,
+        HeapSizeMB = gc.HeapSizeBytes / 1024 / 1024
+    };
+});
 
 app.UseExceptionHandler();
 app.MapDefaultEndpoints();

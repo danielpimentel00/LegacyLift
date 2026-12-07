@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: legacylift-api
-        image: legacylift-api:1.2
+        image: legacylift-api:1.2-diag
         ports:
         - containerPort: 8080
         env:
@@ -31,6 +31,13 @@ spec:
         envFrom:
         - configMapRef:
             name: legacylift-config
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "256Mi"
+            cpu: "1"
         startupProbe:
           httpGet:
             path: /alive
