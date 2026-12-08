@@ -2,6 +2,7 @@
 using LegacyLift.Application;
 using LegacyLift.Infrastructure;
 using Microsoft.FeatureManagement;
+using System.Diagnostics;
 using System.Runtime;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -48,6 +49,14 @@ app.MapGet("/diag/runtime", () =>
         HeapLimitMB = gc.TotalAvailableMemoryBytes / 1024 / 1024,
         HeapSizeMB = gc.HeapSizeBytes / 1024 / 1024
     };
+});
+
+app.MapGet("/diag/cpu", () =>
+{
+    var sw = Stopwatch.StartNew();
+    double x = 0;
+    while (sw.ElapsedMilliseconds < 50) x += Math.Sqrt(sw.ElapsedTicks);
+    return Results.Ok(x);
 });
 
 app.UseExceptionHandler();

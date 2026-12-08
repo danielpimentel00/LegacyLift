@@ -3,7 +3,6 @@ kind: Deployment
 metadata: 
   name: legacylift-api
 spec:
-  replicas: 1
   selector:
     matchLabels: 
       app: legacylift-api
@@ -14,7 +13,7 @@ spec:
     spec:
       containers:
       - name: legacylift-api
-        image: legacylift-api:1.2-diag
+        image: legacylift-api:1.2-diag2
         ports:
         - containerPort: 8080
         env:
