@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: legacylift-api
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels: 
+      app: legacylift-api
+  template:
+    metadata:
+      labels:
+        app: legacylift-api
+    spec:
+      containers:
+      - name: legacylift-api
+        image: "{{ .Values.api.image }}:{{ .Values.api.tag }}"
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: {{ .Values.environment | quote }}
+        - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+          value: "true"
+        - name: ConnectionStrings__Default
+          valueFrom:
+            secretKeyRef:
+              name: sqlserver-secret
+              key: ConnectionStrings__Default
+        - name: ConnectionStrings__RabbitMq
+          valueFrom:
+            secretKeyRef:
+              name: rabbitmq-secret
+              key: ConnectionStrings__RabbitMq
+        envFrom:
+        - configMapRef:
+            name: legacylift-config
+        resources:
+          {{- toYaml .Values.api.resources | nindent 10 }}
+        startupProbe:
+          httpGet:
+            path: /alive
+            port: 8080
+          periodSeconds: 2
+          failureThreshold: 30
+        livenessProbe:
+          httpGet:
+            path: /alive
+            port: 8080
+          periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3

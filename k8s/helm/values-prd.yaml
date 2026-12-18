@@ -1,0 +1,19 @@
+api:
+  resources:
+    requests:
+      memory: 512Mi
+      cpu: 500m
+    limits:
+      memory: 512Mi
+      cpu: "1"
+
+autoscaling:
+  enabled: true
+  maxReplicas: 10
+
+config:
+  redisConnection: legacylift.redis.cache.windows.net:6380,ssl=True
+
+ingress:
+  host: api.legacylift.example
+  tlsSecretName: legacylift-prd-tls
